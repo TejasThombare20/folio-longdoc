@@ -1,0 +1,87 @@
+# Local 5-service stack (the §11 split) on Postgres + the HTTP queue (no GCP needed).
+# Each service is the same image with a different uvicorn target. The HTTP queue routes
+# each step to its worker via STEP_WORKER_URLS; the runner is idempotent so redelivery
+# is safe. Storage is a shared volume (local backend); swap to GCS in prod.
+#
+#   GROQ_API_KEYS=key1,key2 docker compose up --build
+#   curl -F file=@public/"ICICI Bank Report.pdf" http://localhost:8000/documents
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://folio:folio@db:5432/folio
+  LLM_BACKEND: groq
+  GROQ_API_KEYS: ${GROQ_API_KEYS:-}
+  GROQ_MODEL: llama-3.3-70b-versatile
+  GROQ_MODEL_FAST: llama-3.1-8b-instant
+  GROQ_MODEL_REASONING: openai/gpt-oss-120b
+  GROQ_REASONING_EFFORT: low
+  STORAGE_BACKEND: local
+  LOCAL_STORAGE_DIR: /app/storage
+  QUEUE_BACKEND: http
+  WORKER_BASE_URL: http://orchestrator:8000
+  STEP_WORKER_URLS: >-
+    {"ocr":"http://ingest-worker:8000","markdown":"http://ingest-worker:8000",
+     "cleanup":"http://llm-worker:8000","extract":"http://llm-worker:8000",
+     "entity_graph":"http://llm-worker:8000","contradiction":"http://llm-worker:8000",
+     "digest":"http://llm-worker:8000","segment":"http://code-worker:8000",
+     "document_map":"http://code-worker:8000"}
+
+x-app-common: &app-common
+  build: .
+  image: folio:latest
+  environment: *app-env
+  volumes:
+    - storage:/app/storage
+    - markdown-cache:/app/cache
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: folio
+      POSTGRES_DB: folio
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U folio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    <<: *app-common
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *app-common
+    command: ["uvicorn", "workers.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+
+  orchestrator:
+    <<: *app-common
+    command: ["uvicorn", "workers.orchestrator:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  ingest-worker:
+    <<: *app-common
+    command: ["uvicorn", "workers.ingest_worker:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  llm-worker:
+    <<: *app-common
+    command: ["uvicorn", "workers.llm_worker:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  code-worker:
+    <<: *app-common
+    command: ["uvicorn", "workers.code_worker:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  pgdata:
+  storage:
+  markdown-cache:

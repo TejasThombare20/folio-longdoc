@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.env
+.env.local
+
+# tsc -b / vite emitted artifacts
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts

@@ -1,0 +1,38 @@
+# --- secrets ---
+.env
+.env.local
+
+# --- python ---
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+scripts/_scratch/
+
+# --- local dev artifacts (Postgres is the DB; storage/cache are local-only) ---
+*.db
+*.db-wal
+*.db-shm
+storage/
+cache/
+
+# --- inputs / large binaries (provided locally, never committed) ---
+public/
+*.pdf
+INTEGRATION_PLAN.md
+
+# --- node / frontend build (also see frontend/.gitignore) ---
+frontend/node_modules/
+frontend/dist/
+
+# --- editor / OS junk ---
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+*.log

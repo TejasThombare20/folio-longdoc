@@ -1,0 +1,35 @@
+# Multi-Agent Document Intelligence — runtime dependencies.
+# Install into the project venv (PEP 668 — system pip is blocked):
+#   .venv/bin/python -m pip install -r requirements.txt
+
+# --- LLM (open-source models via hosted Groq) ---
+groq>=1.4.0
+
+# --- Ingestion (OCR + markdown) ---
+marker-pdf>=1.10.0
+pytesseract>=0.3.13
+pillow>=10.0.0
+
+# --- Config ---
+python-dotenv>=1.0.0
+pydantic>=2.10
+pydantic-settings>=2.5
+
+# --- Web / API layer ---
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+
+# --- Persistence (Postgres-first) ---
+SQLAlchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.1
+
+# --- Storage backend (optional; GCS for the raw PDF) ---
+# google-cloud-storage>=2.14    # enable for STORAGE_BACKEND=gcs
+# boto3>=1.34                   # enable for STORAGE_BACKEND=s3
+
+# --- Queue backend (optional; triggers pipeline steps) ---
+# google-cloud-tasks>=2.16      # enable for QUEUE_BACKEND=cloud_tasks
+# celery>=5.3                   # enable for QUEUE_BACKEND=celery
+# redis>=5.0                    # enable for QUEUE_BACKEND=redis / celery broker
