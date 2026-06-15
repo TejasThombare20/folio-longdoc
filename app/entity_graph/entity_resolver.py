@@ -108,6 +108,20 @@ class EntityRegistry:
             "surface_to_id": self.surface_to_id,
         }
 
+    @classmethod
+    def from_dict(cls, d: dict) -> "EntityRegistry":
+        """Rebuild a registry from to_dict() output (for resumable entity_graph)."""
+        reg = cls()
+        for eid, ed in d.get("entities", {}).items():
+            reg.entities[eid] = Entity(
+                id=ed["id"], enum=ed["enum"], names=list(ed.get("names", [])),
+                description=ed.get("description", ""),
+            )
+        reg.surface_to_id = dict(d.get("surface_to_id", {}))
+        nums = [int(eid[1:]) for eid in reg.entities if eid[1:].isdigit()]
+        reg._next = (max(nums) + 1) if nums else 1
+        return reg
+
 
 SYSTEM_PROMPT = """You maintain a registry of real-world entities mentioned in a document. You make no assumptions about the document's domain.
 

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Lock, Send } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Markdown } from "@/components/ui/markdown";
 import { queryDocument, type QueryResult } from "@/lib/api";
 
 const PRESETS: { label: string; query: string }[] = [
@@ -13,13 +14,14 @@ const PRESETS: { label: string; query: string }[] = [
   { label: "Contradictions", query: "Identify any inconsistencies or contradictions in the figures." },
 ];
 
-export function QueryPanel({ documentId }: { documentId: string }) {
+export function QueryPanel({ documentId, disabled = false }: { documentId: string; disabled?: boolean }) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<QueryResult | null>(null);
 
   async function ask(q?: string) {
+    if (disabled) return;
     const text = (q ?? query).trim();
     if (!text) return;
     setQuery(text);
@@ -43,9 +45,20 @@ export function QueryPanel({ documentId }: { documentId: string }) {
         <CardDescription>Summarization · comparison · extraction · contradiction detection.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {disabled && (
+          <div className="flex items-center gap-2 rounded-md border border-dashed bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+            <Lock className="h-4 w-4" /> Available once the document is fully ingested.
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
-            <Button key={p.label} variant="outline" size="sm" disabled={busy} onClick={() => ask(p.query)}>
+            <Button
+              key={p.label}
+              variant="outline"
+              size="sm"
+              disabled={busy || disabled}
+              onClick={() => ask(p.query)}
+            >
               {p.label}
             </Button>
           ))}
@@ -53,10 +66,11 @@ export function QueryPanel({ documentId }: { documentId: string }) {
         <Textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Ask anything about the document…"
+          placeholder={disabled ? "Questions unlock after ingestion…" : "Ask anything about the document…"}
           rows={3}
+          disabled={disabled}
         />
-        <Button onClick={() => ask()} disabled={busy || !query.trim()}>
+        <Button onClick={() => ask()} disabled={busy || disabled || !query.trim()}>
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ask"}
         </Button>
 
@@ -72,7 +86,7 @@ export function QueryPanel({ documentId }: { documentId: string }) {
                 </Badge>
               ))}
             </div>
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">{result.answer}</p>
+            <Markdown>{result.answer}</Markdown>
 
             {result.contradiction_report && (
               <div className="space-y-2 border-t pt-3">

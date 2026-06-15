@@ -92,18 +92,14 @@ export default function App() {
           {selectedId && status && (
             <>
               <StatusPanel status={status} />
-              <StepResults documentId={selectedId} steps={status.steps} />
-              {ingested ? (
-                <QueryPanel documentId={selectedId} />
-              ) : status.status === "failed" ? (
-                <p className="text-center text-sm text-destructive">
+              {status.status === "failed" && (
+                <p className="text-sm text-destructive">
                   Ingestion failed — see the failed step above. Fix the cause and re-upload.
                 </p>
-              ) : (
-                <p className="text-center text-sm text-muted-foreground">
-                  Ingesting… questions unlock once every step is done.
-                </p>
               )}
+              {/* Always visible; disabled until every step is done. */}
+              <QueryPanel documentId={selectedId} disabled={!ingested} />
+              <StepResults documentId={selectedId} steps={status.steps} />
             </>
           )}
         </section>

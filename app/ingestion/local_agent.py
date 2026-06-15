@@ -85,8 +85,13 @@ EXTRACT_TOOL: dict = {
                             "subject": {"type": "string"},
                             "predicate": {"type": "string"},
                             "value": {
-                                "description": "Number when numeric, else string, boolean, or null.",
-                                "type": ["number", "string", "boolean", "null"],
+                                "description": (
+                                    "The asserted value: a number when numeric, a short "
+                                    "string, a boolean, null, or a list of items when the "
+                                    "fact is inherently a list."
+                                ),
+                                "type": ["number", "string", "boolean", "null", "array"],
+                                "items": {"type": ["string", "number", "boolean"]},
                             },
                             "unit": {"type": ["string", "null"]},
                             "qualifiers": {

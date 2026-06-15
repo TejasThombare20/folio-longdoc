@@ -61,6 +61,11 @@ def _execute(did: uuid.UUID, step_name: str) -> None:
         row = steps.get(did, step_name)
         assert_step_transition(StepStatus(row.status), StepStatus.RUNNING)
         steps.mark_running(row)
+    # mark_running committed in its own txn → the UI sees 'running' during long steps
+
+    with session_scope() as s:
+        steps = PipelineStepRepository(s)
+        row = steps.get(did, step_name)
         ctx = PipelineContext(document_id=did, step_name=step_name, session=s)
         result = get_step(step_name).execute(ctx)
         steps.mark_done(row, output=result.output, metrics=result.metrics)

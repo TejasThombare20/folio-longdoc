@@ -71,6 +71,18 @@ class PredicateRegistry:
         return {"predicates": {k: vars(v) for k, v in self.predicates.items()},
                 "raw_to_enum": self.raw_to_enum}
 
+    @classmethod
+    def from_dict(cls, d: dict) -> "PredicateRegistry":
+        """Rebuild a registry from to_dict() output (for resumable entity_graph)."""
+        reg = cls()
+        for enum, pd in d.get("predicates", {}).items():
+            reg.predicates[enum] = Predicate(
+                enum=pd["enum"], members=list(pd.get("members", [])),
+                description=pd.get("description", ""),
+            )
+        reg.raw_to_enum = dict(d.get("raw_to_enum", {}))
+        return reg
+
 
 SYSTEM_PROMPT = """You normalize the PREDICATE of a claim into a canonical property name. You make no assumptions about the document's domain.
 
