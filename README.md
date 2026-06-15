@@ -23,10 +23,7 @@ candidates and the *LLM only adjudicates* — it never open-scans 500 pages.
 | ![ingestion progress](docs/screenshots/ingestion.png) | ![query answer](docs/screenshots/query.png) |
 
 _Captured runs to add:_
-- `docs/screenshots/ingestion.png` — documents list + per-step badges going green
-- `docs/screenshots/summary.png` — a **summarization** answer
-- `docs/screenshots/contradiction.png` — a **contradiction** report (confirmed + benign)
-- `docs/screenshots/extraction.png` — an **extraction** answer with citations
+
 
 ---
 
