@@ -20,7 +20,14 @@ candidates and the *LLM only adjudicates* — it never open-scans 500 pages.
 
 | Documents + step progress | A query answer |
 |---|---|
-| ![ingestion progress](docs/screenshots/ingestion.png) | ![query answer](docs/screenshots/query.png) |
+| !<img width="1339" height="760" alt="image" src="https://github.com/user-attachments/assets/64cc0340-d038-41bd-aae9-c1b0bb2841e7" />
+| ! <img width="1339" height="760" alt="image" src="https://github.com/user-attachments/assets/70d33b9f-1c7e-4e0e-92c5-831098a0ca95" />
+| <img width="898" height="896" alt="image" src="https://github.com/user-attachments/assets/e6e748ab-25a7-4be1-9657-c4926eed7a5e" />
+|  <img width="1205" height="768" alt="image" src="https://github.com/user-attachments/assets/f36658ab-5f84-4f2f-91a3-5c92b6d6e416" /> | 
+
+
+
+
 
 _Captured runs to add:_
 
